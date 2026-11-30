@@ -1,5 +1,6 @@
 import logging
 import os
+import shutil
 import subprocess
 from importlib import import_module
 from typing import Any
@@ -321,7 +322,9 @@ class Edaflow:
             print(f"Entering directory '{abs_cwd}'")
         try:
             cp = run(
-                [cmd] + args,
+                # Windows CreateProcess does not apply PATHEXT, so a bare
+                # "xsim" never finds xsim.bat.
+                [shutil.which(cmd) or cmd] + args,
                 cwd=cwd,
                 stdin=subprocess.PIPE,
                 stdout=self.stdout,
