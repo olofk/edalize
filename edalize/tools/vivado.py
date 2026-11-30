@@ -222,7 +222,9 @@ class Vivado(Edatool):
                 [project_file],
             )
         else:
-            targets = edif_files
+            # Without netlists, depend on the project so that tclSource scripts
+            # sourced there (e.g. a synth_design -lint) still run.
+            targets = edif_files or [project_file_marker]
 
         commands.add([], ["synth"], targets)
 

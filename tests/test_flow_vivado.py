@@ -28,3 +28,11 @@ def test_vivado_yosys_synth(flow_fixture):
             "Makefile",
         ]
     )
+
+
+def test_vivado_synth_none(flow_fixture):
+    flow_options = {"part": "xc7a35tcsg324-1", "synth": "none", "pnr": "none"}
+    ff = flow_fixture("vivado", flow_options=flow_options, ref_subdir="synth_none")
+
+    ff.flow.configure()
+    ff.compare_config_files(["design.tcl", "Makefile"])
