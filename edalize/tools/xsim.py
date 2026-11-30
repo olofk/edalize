@@ -4,6 +4,7 @@
 
 import logging
 import shlex
+from pathlib import Path
 
 from edalize.tools.edatool import Edatool
 from edalize.utils import EdaCommands
@@ -70,7 +71,7 @@ class Xsim(Edatool):
                 map(file_type.startswith, ("systemVerilogSource", "verilogSource"))
             ):
                 library: str = f.get("logical_name", "work")
-                file = f["name"]
+                file = Path(f["name"]).as_posix()
 
                 if library not in libraries:
                     libraries.append(library)
@@ -92,7 +93,7 @@ class Xsim(Edatool):
 
             elif file_type.startswith("vhdlSource"):
                 library = f.get("logical_name", "work")
-                file = f["name"]
+                file = Path(f["name"]).as_posix()
 
                 if library not in libraries:
                     libraries.append(library)
@@ -106,12 +107,12 @@ class Xsim(Edatool):
                 depends.append(file)
 
             elif file_type == "tclSource":
-                file = f["name"]
+                file = Path(f["name"]).as_posix()
                 self.xsim.extend(("--tclbatch", file))
                 depends.append(file)
 
             elif file_type == "dpiLibrary":
-                file = f["name"]
+                file = Path(f["name"]).as_posix()
                 self.xsim.extend(("--sv_lib", file))
                 depends.append(file)
 
