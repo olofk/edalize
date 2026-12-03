@@ -8,6 +8,9 @@ all: sta
 project: $(NAME).tcl
 	$(EDALIZE_LAUNCHER) quartus_sh $(OPTIONS) -t $(NAME).tcl
 
+project-gui: project
+	$(EDALIZE_LAUNCHER) quartus $(OPTIONS) $(NAME).qpf
+
 qsys: project
 {% for qsys_file in src_files if qsys_file|qsys_file_filter %}
 	$(EDALIZE_LAUNCHER) ip-generate --project-directory={{qsys_file.srcdir}} --output-directory={{qsys_file.dstdir}} --report-file=bsf:{{qsys_file.dstdir}}/{{qsys_file.simplename}}.bsf --system-info=DEVICE_FAMILY="{{tool_options.family}}" --system-info=DEVICE={{tool_options.device}} --component-file={{qsys_file.srcdir}}/{{qsys_file.simplename}}.qsys
@@ -32,4 +35,4 @@ dse: syn
 clean:
 	$(EDALIZE_LAUNCHER) rm -rf *.* db incremental_db
 
-.PHONY: all project qsys syn fit asm sta dse clean
+.PHONY: all project qsys syn fit asm sta dse clean project-gui
