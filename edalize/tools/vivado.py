@@ -103,6 +103,7 @@ class Vivado(Edatool):
         edif_files = []
         has_vhdl2008 = False
         has_xci = False
+        xci_dirs: dict[Path, set[Path]] = {}
         unused_files = []
         bd_files = []
         netlist_flow = False
@@ -146,6 +147,9 @@ class Vivado(Edatool):
             if cmd:
                 if not self._add_include_dir(f, incdirs, True):
                     src_files.append(cmd + " {" + f["name"] + "}")
+                    if file_type == "xci":
+                        xci = (Path(self.work_root) / f["name"]).resolve()
+                        xci_dirs.setdefault(xci.parent, set()).add(xci)
                     if "simulation" in f.get("tags", []):
                         sim_files.append(
                             f"move_files -fileset sim_1 [get_files {f['name']}]"
@@ -158,6 +162,15 @@ class Vivado(Edatool):
                 dep_files.append(f["name"])
             else:
                 unused_files.append(f)
+
+        for directory, files in xci_dirs.items():
+            if len(files) > 1:
+                logger.warning(
+                    "XCI files %s share directory %s. "
+                    "Vivado requires a separate directory for each IP.",
+                    ", ".join(sorted(f.name for f in files)),
+                    directory,
+                )
 
         self.edam = edam.copy()
         self.edam["files"] = unused_files
