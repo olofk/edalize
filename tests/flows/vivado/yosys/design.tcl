@@ -34,7 +34,7 @@ set_property source_mgmt_mode None [current_project]
 # can be achieved using `get_ips -exclude_bd_ips`
 upgrade_ip [get_ips -filter {SCOPE !~ "*.bd"}]
 generate_target all [get_ips -filter {SCOPE !~ "*.bd"}]
-link_design -top design -part xc7a35tcsg324-1
+link_design -top top_module -part xc7a35tcsg324-1
 # Update marker file for Make. (Run the subsequent jobs only if the marker has been updated)
 # This prevents the synthesis from being triggered again if Vivado randomly updates the XPR file's timestamp.
 set marker_file [open "design.xpr.marker" w]
