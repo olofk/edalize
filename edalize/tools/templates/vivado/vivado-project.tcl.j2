@@ -81,7 +81,7 @@ generate_target all [get_ips -filter {SCOPE !~ "*.bd"}]
 {%- endif %}
 
 {% if netlist_flow -%}
-link_design -top {{ name }} -part {{ tool_options.part }}
+link_design -top {{ toplevel or name }} -part {{ tool_options.part }}
 {%- endif %}
 
 # Update marker file for Make. (Run the subsequent jobs only if the marker has been updated)
