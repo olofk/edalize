@@ -9,6 +9,7 @@ def test_tool_xcelium(tool_fixture):
         "32bit": True,
         "timescale": "2beardseconds/1fortnight",
         "xrun_options": ["some", "xrun", "options"],
+        "xmsim_options": ["-svseed", "314159"],
     }
 
     tf = tool_fixture("xcelium", tool_options=tool_options)
@@ -22,7 +23,9 @@ def test_tool_xcelium(tool_fixture):
 
     cmd, args, _ = tf.tool.run()
     assert cmd == "xrun"
-    assert "-R" in args
+    assert args[0] == "-R"
+    assert args[1:3] == tool_options["xmsim_options"]
+    assert not set(tool_options["xrun_options"]) & set(args)
     assert "-input" in args
     assert args[args.index("-input") + 1] == "tcl_file.tcl"
     assert "-sv_lib" in args
