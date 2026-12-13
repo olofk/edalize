@@ -139,3 +139,24 @@ def test_tool_vcs_3_stage_minimal(tool_fixture):
             "parameters.txt",
         ]
     )
+
+
+def test_tool_vcs_3_stage_vhdl_first(tmp_path):
+    from edalize.tools.vcs import Vcs
+
+    edam = {
+        "name": "test_vcs_vhdl_first",
+        "toplevel": "top",
+        "files": [
+            {"name": "top.vhd", "file_type": "vhdlSource-2008"},
+            {"name": "sub.v", "file_type": "verilogSource"},
+        ],
+    }
+    tool = Vcs()
+    tool.work_root = str(tmp_path)
+    tool.setup(edam)
+    tool.configure()
+
+    cmds = [cmd for c in tool.commands.commands for cmd in c.commands]
+    assert any(cmd[0] == "vhdlan" and "top.vhd" in cmd for cmd in cmds)
+    assert any(cmd[0] == "vlogan" and "sub.v" in cmd for cmd in cmds)

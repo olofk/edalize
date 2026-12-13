@@ -186,6 +186,7 @@ class Vcs(Edatool):
             lib = f.get("logical_name", "work")
 
             file_type = f.get("file_type", "")
+            defines = ""
             if file_type.startswith("verilogSource") or file_type.startswith(
                 "systemVerilogSource"
             ):
