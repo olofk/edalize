@@ -360,7 +360,9 @@ class Edatool:
             "generic": "VHDL generic (Run-time option)",
             "cmdlinearg": "Command-line arguments (Run-time option)",
         }
-        param_type_map = {}
+        # argparse stores --my-param as my_param. Keep the parameter's own
+        # name so that its value can be looked up in self.parameters
+        param_names = {}
 
         for name, param in self.parameters.items():
             _description = param.get("description", "No description")
@@ -391,7 +393,7 @@ class Edatool:
                     )
                 except KeyError as e:
                     raise RuntimeError(f"Invalid data type {e} for parameter '{name}'")
-                param_type_map[name.replace("-", "_")] = _paramtype
+                param_names[name.replace("-", "_")] = name
             else:
                 logging.warning(
                     f"Parameter '{name}' has unsupported type '{_paramtype}' for requested backend"
@@ -411,7 +413,7 @@ class Edatool:
                 _value = value[0]
             else:
                 _value = value
-            args_dict[key] = _value
+            args_dict[param_names.get(key, key)] = _value
         return args_dict
 
     def _apply_parameters(self, args):

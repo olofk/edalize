@@ -152,3 +152,22 @@ def test_edam_multiple_hooks(tmpdir):
 
     assert os.path.exists(os.path.join(work_root, "hook_1_executed.txt"))
     assert os.path.exists(os.path.join(work_root, "hook_2_executed.txt"))
+
+
+def test_edam_parse_args_parameter_name_with_dash(tmpdir):
+    """A parameter whose name has a dash can be set from the command line."""
+
+    from edalize.edatool import get_edatool
+
+    parameters = {
+        "my-plusarg": {"datatype": "str", "paramtype": "plusarg"},
+        "plain": {"datatype": "int", "paramtype": "plusarg"},
+    }
+    edam = {"name": "dash_param", "parameters": parameters}
+
+    backend = get_edatool("icarus")(edam=edam, work_root=str(tmpdir))
+    args = backend.parse_args(["--my-plusarg=foo", "--plain=3"], ["plusarg"])
+    assert args == {"my-plusarg": "foo", "plain": 3}
+
+    backend._apply_parameters(args)
+    assert backend.plusarg == {"my-plusarg": "foo", "plain": 3}
