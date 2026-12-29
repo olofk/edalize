@@ -143,7 +143,7 @@ class Yosys(Edatool):
 
         # Configure first call to Yosys
         targets = []
-        depends = depfiles
+        depends = depfiles + ["edalize_yosys_procs.tcl"]
         variables: dict[str, str] = {}
         logfile = ""
 

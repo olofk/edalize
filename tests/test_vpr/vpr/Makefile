@@ -4,7 +4,7 @@ all: post_build
 
 pre_build: 
 
-test_vpr_vpr_0.blif: edalize_yosys_template.tcl | pre_build
+test_vpr_vpr_0.blif: edalize_yosys_template.tcl edalize_yosys_procs.tcl | pre_build
 	$(EDALIZE_LAUNCHER) yosys -l yosys.log -p 'tcl edalize_yosys_template.tcl'
 
 test_vpr_vpr_0.net: test_vpr_vpr_0.blif

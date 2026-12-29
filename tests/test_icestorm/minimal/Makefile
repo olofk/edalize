@@ -8,7 +8,7 @@ bitstream: test_icestorm_0.bin
 
 pre_build: 
 
-test_icestorm_0.json: edalize_yosys_template.tcl | pre_build
+test_icestorm_0.json: edalize_yosys_template.tcl edalize_yosys_procs.tcl | pre_build
 	$(EDALIZE_LAUNCHER) yosys -l yosys.log -p 'tcl edalize_yosys_template.tcl'
 
 test_icestorm_0.asc: test_icestorm_0.json

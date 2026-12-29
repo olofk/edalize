@@ -4,7 +4,7 @@ all: post_build
 
 pre_build: 
 
-test_vivado_yosys_0.edif: edalize_yosys_template.tcl | pre_build
+test_vivado_yosys_0.edif: edalize_yosys_template.tcl edalize_yosys_procs.tcl | pre_build
 	$(EDALIZE_LAUNCHER) yosys -l yosys.log -p 'tcl edalize_yosys_template.tcl'
 
 test_vivado_yosys_0.xpr test_vivado_yosys_0.xpr.marker: test_vivado_yosys_0.tcl test_vivado_yosys_0.edif test_vivado_yosys_0.edif
