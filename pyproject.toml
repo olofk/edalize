@@ -91,7 +91,6 @@ include = [
   "edalize/ise_reporting.py",
   "edalize/quartus_reporting.py",
   "edalize/reporting.py",
-  "edalize/tools/templates/efinity/isf_to_xml.py",
   "edalize/vivado_reporting.py",
   "edalize/vunit_hooks.py",
 ]

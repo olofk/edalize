@@ -31,7 +31,19 @@ class Efinity(Edatool):
             "type": "str",
             "desc": "Speed grade (e.g. C4)",
         },
+        "unused_pin_state": {
+            "type": "str",
+            "desc": "State of unused pins, written to the global_unused_config "
+            "element of the generated peri.xml file. Accepted values are "
+            "'input with weak pullup' (the Efinity default) and "
+            "'input with weak pulldown'. Requires an ISF file, since "
+            "peri.xml is generated from it.",
+        },
     }
+
+    # Values accepted by Efinity for the state attribute of the
+    # global_unused_config element in peri.xml
+    UNUSED_PIN_STATES = ("input with weak pullup", "input with weak pulldown")
 
     def setup(self, edam):
         """
@@ -85,6 +97,20 @@ class Efinity(Edatool):
             else:
                 unused_files.append(f)
 
+        self.unused_pin_state = self.tool_options.get("unused_pin_state")
+        if self.unused_pin_state is not None:
+            if self.unused_pin_state not in self.UNUSED_PIN_STATES:
+                raise RuntimeError(
+                    "Invalid unused_pin_state '{}'. Allowed options are {}".format(
+                        self.unused_pin_state, ", ".join(self.UNUSED_PIN_STATES)
+                    )
+                )
+            if not self.isf_file:
+                raise RuntimeError(
+                    "The unused_pin_state option requires an ISF file, since "
+                    "it is applied to the peri.xml file generated from it"
+                )
+
         bit_file = os.path.join("outflow", self.name + ".bit")
         self.edam = edam.copy()
 
@@ -119,7 +145,7 @@ class Efinity(Edatool):
                     self.isf_file,
                 ],
                 [self.name + ".peri.xml"],
-                [self.isf_file],
+                [self.isf_file, "isf_to_xml.py"],
                 variables={"EFXPT_HOME": self.efinity_home + "/pt"},
             )
             dep_files.append(self.name + ".peri.xml")
@@ -151,4 +177,8 @@ class Efinity(Edatool):
 
         if self.isf_file:
             # Create XML file with IO and hard blocks definitions
-            self.render_template("isf_to_xml.py", "isf_to_xml.py")
+            self.render_template(
+                "isf_to_xml.py.j2",
+                "isf_to_xml.py",
+                {"unused_pin_state": self.unused_pin_state},
+            )
