@@ -3,4 +3,4 @@
 all: build-gui
 
 build-gui: vhdl_file.vhd vhdl2008_file.vhd
-	$(EDALIZE_LAUNCHER) naja-schematic --vhdl vhdl_file.vhd vhdl2008_file.vhd --top top_module --open
+	$(EDALIZE_LAUNCHER) naja-schematic --vhdl vhdl_file.vhd vhdl2008_file.vhd --generic generic_bool=true --generic generic_int=42 --generic generic_str=hello --top top_module --open
