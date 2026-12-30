@@ -21,7 +21,12 @@ class Xcelium(Edatool):
         "timescale": {"type": "str", "desc": "Default timescale for simulation"},
         "xrun_options": {
             "type": "str",
-            "desc": "Additional run options for xrun",
+            "desc": "Additional compilation and elaboration options for xrun",
+            "list": True,
+        },
+        "xmsim_options": {
+            "type": "str",
+            "desc": "Additional simulation options for xrun -R",
             "list": True,
         },
         "gui": {"type": "bool", "desc": "Invoke the Graphical User Interface (GUI)"},
@@ -210,7 +215,12 @@ class Xcelium(Edatool):
         self.update_config_file("xrun.f", "\n".join(self.xrun_f) + "\n")
 
     def run(self):
-        args = ["-R"] + self.dpi_lib_cmd + self.tcl_cmd
+        args = (
+            ["-R"]
+            + self.tool_options.get("xmsim_options", [])
+            + self.dpi_lib_cmd
+            + self.tcl_cmd
+        )
 
         if self.tool_options.get("gui"):
             args += ["-gui"]
