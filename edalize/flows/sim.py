@@ -122,6 +122,10 @@ class Sim(Generic):
         else:
             env = {}
 
+        # The generated Makefile already runs pre_run as a dependency of run.
+        # Simulators launched directly do not go through that target.
+        if cmd != "make" or args[:1] != ["run"]:
+            self._run_hooks("pre_run")
         self._run_tool(cmd, args=args, cwd=cwd, env=env)
 
         if cocotb_module:
@@ -140,6 +144,15 @@ class Sim(Generic):
                     results_xml = Path(cwd) / f"{current_test_name}.result.xml"
 
             self._check_junit_xml(results_xml)
+
+        self._run_hooks("post_run")
+
+    def _run_hooks(self, phase):
+        for script in self.edam.get("hooks", {}).get(phase, []):
+            cmd, *args = script["cmd"]
+            self._run_tool(
+                cmd, args=args, cwd=self.work_root, env=script.get("env", {})
+            )
 
     def _check_junit_xml(self, file: Path) -> None:
         """Check test results from generated JUnit XML file.
